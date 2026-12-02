@@ -9,6 +9,8 @@ interface UseAuth {
   login: (credentials: Credentials) => Promise<void>
   register: (credentials: Credentials) => Promise<SignUpResult>
   logout: () => Promise<void>
+  requestPasswordReset: (email: string) => Promise<void>
+  updatePassword: (password: string) => Promise<void>
 }
 
 const userMetadataSchema = z.object({
@@ -87,5 +89,35 @@ export function useAuth(): UseAuth {
     clearNuxtData(FAVORITES_KEY)
   }
 
-  return { isAuthenticated, username, login, register, logout }
+  async function requestPasswordReset(email: string): Promise<void> {
+    const redirectTo = import.meta.client ? `${window.location.origin}/reset-password` : undefined
+    const { error } = await supabase.auth.resetPasswordForEmail(
+      email,
+      redirectTo ? { redirectTo } : undefined,
+    )
+
+    if (error) {
+      throw new Error(error.message)
+    }
+  }
+
+  async function updatePassword(password: string): Promise<void> {
+    const { error } = await supabase.auth.updateUser({ password })
+    if (error) {
+      throw new Error(error.message)
+    }
+
+    await syncClaims()
+    clearNuxtData(FAVORITES_KEY)
+  }
+
+  return {
+    isAuthenticated,
+    username,
+    login,
+    register,
+    logout,
+    requestPasswordReset,
+    updatePassword,
+  }
 }
