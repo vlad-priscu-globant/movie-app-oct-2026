@@ -4,6 +4,9 @@ import type { Movie } from '#shared/types/movie'
 
 export const FAVORITES_KEY = 'favorites'
 
+/** Client-side safety net: stop showing the spinner if the API never answers. */
+const FAVORITES_TIMEOUT_MS = 15000
+
 interface UseFavorites {
   favorites: Ref<Movie[]>
   status: Ref<AsyncDataRequestStatus>
@@ -26,6 +29,7 @@ export function useFavorites(): UseFavorites {
     key: FAVORITES_KEY,
     default: () => [],
     immediate: isAuthenticated.value,
+    timeout: FAVORITES_TIMEOUT_MS,
   })
   const { data, status, error, refresh } = asyncData
   const whenReady = async (): Promise<void> => {
@@ -35,6 +39,9 @@ export function useFavorites(): UseFavorites {
   watch(isAuthenticated, (authenticated) => {
     if (!authenticated) {
       data.value = []
+    } else if (status.value === 'idle') {
+      // `immediate` is only read once; load the list if the user logged in after this ran.
+      void refresh()
     }
   })
 
