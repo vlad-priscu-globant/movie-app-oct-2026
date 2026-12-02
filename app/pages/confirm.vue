@@ -1,11 +1,19 @@
 <script setup lang="ts">
 useSeoMeta({ title: 'Confirmare cont | MovieApp' })
 
+const route = useRoute()
 const { isAuthenticated } = useAuth()
+
+const redirectTarget = computed(() => {
+  if (route.query.type === 'recovery' || route.query.next === '/reset-password') {
+    return '/reset-password'
+  }
+  return '/'
+})
 
 watch(isAuthenticated, async (authenticated) => {
   if (authenticated) {
-    await navigateTo('/')
+    await navigateTo(redirectTarget.value)
   }
 }, { immediate: true })
 </script>

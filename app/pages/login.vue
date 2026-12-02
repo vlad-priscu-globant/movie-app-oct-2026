@@ -11,7 +11,11 @@ const form = ref<LoginForm>({ email: '', password: '' })
 const errors = reactive<Record<keyof LoginForm, string>>({ email: '', password: '' })
 const isSignUp = ref(false)
 const submitError = ref('')
-const successMessage = ref('')
+const successMessage = ref(
+  route.query.reset === 'success'
+    ? 'Parola a fost resetată cu succes! Te poți autentifica acum cu noua parolă.'
+    : '',
+)
 const isSubmitting = ref(false)
 
 watch(() => form.value.email, () => {
@@ -110,7 +114,16 @@ async function handleSubmit(): Promise<void> {
       </div>
 
       <div>
-        <label for="login-password" class="block text-sm font-medium text-gray-400 mb-1">Parolă</label>
+        <div class="flex items-center justify-between mb-1">
+          <label for="login-password" class="block text-sm font-medium text-gray-400">Parolă</label>
+          <NuxtLink
+            v-if="!isSignUp"
+            to="/forgot-password"
+            class="text-xs text-red-400 hover:text-red-300 transition-colors"
+          >
+            Ai uitat parola?
+          </NuxtLink>
+        </div>
         <input
           id="login-password"
           v-model="form.password"
