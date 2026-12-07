@@ -1,11 +1,23 @@
 <script setup lang="ts">
-defineProps<{
+withDefaults(defineProps<{
   username: string | null
-}>()
+  email?: string | null
+  avatarUrl?: string | null
+}>(), {
+  email: null,
+  avatarUrl: null,
+})
 
 const emit = defineEmits<{
   (e: 'logout'): void
 }>()
+
+const isProfileOpen = ref(false)
+
+function handleProfileLogout(): void {
+  isProfileOpen.value = false
+  emit('logout')
+}
 </script>
 
 <template>
@@ -24,12 +36,18 @@ const emit = defineEmits<{
           <span class="hidden sm:inline">Favorite</span>
         </NuxtLink>
 
-        <div class="flex items-center gap-1.5 bg-zinc-900 border border-zinc-800 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg text-xs sm:text-sm text-gray-200">
-          <svg class="w-3.5 h-3.5 text-red-500 fill-current shrink-0" viewBox="0 0 20 20" aria-hidden="true">
-            <path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" />
-          </svg>
+        <button
+          type="button"
+          class="flex items-center gap-1.5 bg-zinc-900 border border-zinc-800 hover:border-red-600 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg text-xs sm:text-sm text-gray-200 transition-colors cursor-pointer"
+          aria-haspopup="dialog"
+          :aria-expanded="isProfileOpen"
+          aria-label="Deschide profilul"
+          data-testid="profile-trigger"
+          @click="isProfileOpen = true"
+        >
+          <UserAvatar :name="username" :avatar-url="avatarUrl" />
           <span class="font-medium max-w-[60px] sm:max-w-[150px] truncate">{{ username }}</span>
-        </div>
+        </button>
 
         <button
           type="button"
@@ -49,5 +67,14 @@ const emit = defineEmits<{
         Autentificare
       </NuxtLink>
     </nav>
+
+    <UserProfileModal
+      v-if="username && isProfileOpen"
+      :username="username"
+      :email="email"
+      :avatar-url="avatarUrl"
+      @close="isProfileOpen = false"
+      @logout="handleProfileLogout"
+    />
   </header>
 </template>

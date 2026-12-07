@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { username, logout } = useAuth()
+const { username, email, avatarUrl, logout } = useAuth()
 
 async function handleLogout(): Promise<void> {
   await logout()
@@ -9,7 +9,7 @@ async function handleLogout(): Promise<void> {
 
 <template>
   <div class="min-h-screen bg-black text-white font-sans flex flex-col justify-between">
-    <AppHeader :username="username" @logout="handleLogout" />
+    <AppHeader :username="username" :email="email" :avatar-url="avatarUrl" @logout="handleLogout" />
 
     <main class="grow p-6">
       <slot />

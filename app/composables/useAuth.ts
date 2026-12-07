@@ -6,6 +6,8 @@ import type { Database } from '#shared/types/database.types'
 interface UseAuth {
   isAuthenticated: ComputedRef<boolean>
   username: ComputedRef<string | null>
+  email: ComputedRef<string | null>
+  avatarUrl: ComputedRef<string | null>
   login: (credentials: Credentials) => Promise<void>
   register: (credentials: Credentials) => Promise<SignUpResult>
   logout: () => Promise<void>
@@ -13,6 +15,10 @@ interface UseAuth {
 
 const userMetadataSchema = z.object({
   username: z.string().trim().min(1).optional(),
+  // OAuth providers (Google, GitHub) store the profile picture here; email/password accounts have none.
+  // `.catch` keeps a malformed URL from failing the whole parse (and hiding the username).
+  avatar_url: z.url().optional().catch(undefined),
+  picture: z.url().optional().catch(undefined),
 })
 
 /**
@@ -35,6 +41,21 @@ export function useAuth(): UseAuth {
 
     const email = typeof claims.email === 'string' ? claims.email : ''
     return email.split('@')[0] || email || 'Utilizator'
+  })
+
+  const email = computed(() => {
+    const claims = user.value
+    if (!claims?.sub) return null
+    return typeof claims.email === 'string' && claims.email ? claims.email : null
+  })
+
+  const avatarUrl = computed(() => {
+    const claims = user.value
+    if (!claims?.sub) return null
+
+    const parsedMetadata = userMetadataSchema.safeParse(claims.user_metadata)
+    if (!parsedMetadata.success) return null
+    return parsedMetadata.data.avatar_url ?? parsedMetadata.data.picture ?? null
   })
 
   async function syncClaims(): Promise<void> {
@@ -87,5 +108,5 @@ export function useAuth(): UseAuth {
     clearNuxtData(FAVORITES_KEY)
   }
 
-  return { isAuthenticated, username, login, register, logout }
+  return { isAuthenticated, username, email, avatarUrl, login, register, logout }
 }
