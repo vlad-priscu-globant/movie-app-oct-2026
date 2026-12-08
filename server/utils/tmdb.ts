@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import type { H3Event } from 'h3'
-import type { Movie, MovieDetail } from '#shared/types/movie'
+import type { Movie, MovieDetail, MovieSort } from '#shared/types/movie'
 
 /**
  * TMDB integration boundary. This is the only module that knows TMDB's URLs,
@@ -87,6 +87,48 @@ async function tmdbGet<T>(event: H3Event, path: string, schema: z.ZodType<T>, qu
 
 export async function getPopularMovies(event: H3Event, page: number): Promise<Movie[]> {
   const data = await tmdbGet(event, '/movie/popular', tmdbMoviePageSchema, { page })
+  return data.results.map(toMovie)
+}
+
+const EARLIEST_CINEMA_DATE = '1874-01-01'
+const TOP_RATED_MIN_VOTES = 200
+
+export function buildDiscoverQuery(sort: Exclude<MovieSort, 'popular'>, page: number, today?: string): TmdbQuery {
+  const baseQuery: TmdbQuery = {
+    page,
+    include_adult: 'false',
+    include_video: 'false',
+  }
+
+  switch (sort) {
+    case 'top_rated':
+      return {
+        ...baseQuery,
+        sort_by: 'vote_average.desc',
+        'vote_count.gte': TOP_RATED_MIN_VOTES,
+      }
+    case 'newest':
+      return {
+        ...baseQuery,
+        sort_by: 'primary_release_date.desc',
+        'primary_release_date.lte': today ?? new Date().toISOString().slice(0, 10),
+      }
+    case 'oldest':
+      return {
+        ...baseQuery,
+        sort_by: 'primary_release_date.asc',
+        'primary_release_date.gte': EARLIEST_CINEMA_DATE,
+      }
+  }
+}
+
+export async function getMovies(event: H3Event, options: { sort: MovieSort, page: number }): Promise<Movie[]> {
+  if (options.sort === 'popular') {
+    return getPopularMovies(event, options.page)
+  }
+
+  const query = buildDiscoverQuery(options.sort, options.page)
+  const data = await tmdbGet(event, '/discover/movie', tmdbMoviePageSchema, query)
   return data.results.map(toMovie)
 }
 
