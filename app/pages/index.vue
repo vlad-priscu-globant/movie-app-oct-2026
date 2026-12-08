@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Movie } from '#shared/types/movie'
+import type { Movie, MovieSort } from '#shared/types/movie'
 
 useSeoMeta({
   title: 'Filme populare | MovieApp',
@@ -9,8 +9,11 @@ useSeoMeta({
 const { isAuthenticated } = useAuth()
 const { isFavorite, toggleFavorite } = useFavorites()
 
-const { data: movies, status, error, refresh } = await useFetch<Movie[]>('/api/movies/popular', {
-  key: 'movies:popular',
+const selectedSort = ref<MovieSort>('popular')
+
+const { data: movies, status, error, refresh } = await useFetch<Movie[]>('/api/movies', {
+  key: 'movies:list',
+  query: { sort: selectedSort },
   default: () => [],
 })
 
@@ -43,8 +46,9 @@ async function handleToggleFavorite(movie: Movie): Promise<void> {
 
 <template>
   <div>
-    <div class="mb-8">
+    <div class="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <SearchBar v-model="searchQuery" placeholder="Filtrează filme după titlu..." />
+      <SortDropdown v-model="selectedSort" :disabled="status === 'pending'" />
     </div>
 
     <p v-if="favoriteActionError" class="mb-4 text-sm text-red-400 font-medium" role="alert">
@@ -53,7 +57,7 @@ async function handleToggleFavorite(movie: Movie): Promise<void> {
 
     <LoadingSpinner v-if="status === 'pending'" message="Se încarcă filmele..." />
 
-    <ErrorPanel v-else-if="error" message="Nu s-au putut încărca filmele populare." @retry="refresh()" />
+    <ErrorPanel v-else-if="error" message="Nu s-au putut încărca filmele." @retry="refresh()" />
 
     <p v-else-if="filteredMovies.length === 0" class="text-center text-gray-400 py-20">
       Niciun film nu corespunde căutării.

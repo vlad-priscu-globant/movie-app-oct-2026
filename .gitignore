@@ -37,3 +37,18 @@ dist-ssr
 /.idea/
 /.nuxt/
 /.output/
+
+# Secrets, certificates & cloud CLI state
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+.vercel
+.supabase
+supabase/.temp
+
+# Local Docker dev files
+Dockerfile
+.dockerignore
+docker-compose*.yml
