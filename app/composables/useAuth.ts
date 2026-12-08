@@ -91,24 +91,38 @@ export function useAuth(): UseAuth {
 
   async function requestPasswordReset(email: string): Promise<void> {
     const redirectTo = import.meta.client ? `${window.location.origin}/reset-password` : undefined
-    const { error } = await supabase.auth.resetPasswordForEmail(
-      email,
-      redirectTo ? { redirectTo } : undefined,
-    )
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(
+        email,
+        redirectTo ? { redirectTo } : undefined,
+      )
 
-    if (error) {
-      throw new Error(error.message)
+      if (error) {
+        throw new Error(error.message)
+      }
+    } catch (error) {
+      if (error instanceof Error) {
+        throw error
+      }
+      throw new Error('Nu am putut trimite email-ul de resetare. Încearcă din nou.', { cause: error })
     }
   }
 
   async function updatePassword(password: string): Promise<void> {
-    const { error } = await supabase.auth.updateUser({ password })
-    if (error) {
-      throw new Error(error.message)
-    }
+    try {
+      const { error } = await supabase.auth.updateUser({ password })
+      if (error) {
+        throw new Error(error.message)
+      }
 
-    await syncClaims()
-    clearNuxtData(FAVORITES_KEY)
+      await syncClaims()
+      clearNuxtData(FAVORITES_KEY)
+    } catch (error) {
+      if (error instanceof Error) {
+        throw error
+      }
+      throw new Error('Nu am putut actualiza parola. Încearcă din nou.', { cause: error })
+    }
   }
 
   return {
