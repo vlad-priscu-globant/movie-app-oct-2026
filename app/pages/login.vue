@@ -81,14 +81,14 @@ async function handleSubmit(): Promise<void> {
 </script>
 
 <template>
-  <div class="max-w-md mx-auto mt-10 bg-gray-900 p-8 rounded-xl shadow-2xl border border-gray-800">
+  <div class="max-w-md mx-auto mt-4 sm:mt-10 bg-gray-900 p-5 sm:p-8 rounded-xl shadow-2xl border border-gray-800">
     <h1 class="text-2xl font-bold mb-6 text-center text-white">
       {{ isSignUp ? 'Creare Cont' : 'Autentificare' }}
     </h1>
 
     <p
       v-if="successMessage"
-      class="mb-4 text-center text-sm font-medium text-green-400 bg-green-950/50 p-3 rounded-lg border border-green-800"
+      class="mb-4 text-center text-sm font-medium text-green-400 bg-green-950/50 p-3 rounded-lg border border-green-800 break-words"
       role="status"
     >
       {{ successMessage }}
@@ -123,7 +123,7 @@ async function handleSubmit(): Promise<void> {
         <p v-if="errors.password" class="text-red-500 text-xs mt-1.5 font-medium">{{ errors.password }}</p>
       </div>
 
-      <p v-if="submitError" class="text-red-400 text-sm font-medium text-center" role="alert">{{ submitError }}</p>
+      <p v-if="submitError" class="text-red-400 text-sm font-medium text-center break-words" role="alert">{{ submitError }}</p>
 
       <button
         type="submit"

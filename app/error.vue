@@ -16,12 +16,12 @@ function handleBackHome(): Promise<void> {
 
 <template>
   <NuxtLayout>
-    <div class="max-w-xl mx-auto py-20 text-center">
-      <p class="text-7xl font-bold text-red-600 mb-4">{{ error.statusCode }}</p>
-      <h1 class="text-2xl font-semibold text-white mb-2">
+    <div class="max-w-xl mx-auto py-12 sm:py-20 px-4 text-center">
+      <p class="text-6xl sm:text-7xl font-bold text-red-600 mb-4">{{ error.statusCode }}</p>
+      <h1 class="text-xl sm:text-2xl font-semibold text-white mb-2 break-words">
         {{ isNotFound ? 'Pagina căutată nu există' : 'A apărut o eroare neașteptată' }}
       </h1>
-      <p class="text-gray-400 mb-8">
+      <p class="text-gray-400 mb-8 break-words">
         {{ isNotFound ? 'Verifică adresa sau întoarce-te la lista de filme.' : 'Te rugăm să încerci din nou mai târziu.' }}
       </p>
       <button

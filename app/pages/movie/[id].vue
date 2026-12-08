@@ -51,7 +51,7 @@ async function handleToggleFavorite(): Promise<void> {
 </script>
 
 <template>
-  <div class="max-w-4xl mx-auto py-6 px-4">
+  <div class="max-w-4xl mx-auto py-2 sm:py-6 px-0 sm:px-4">
     <NuxtLink to="/" class="mb-6 inline-flex items-center gap-2 text-gray-400 hover:text-white transition-colors">
       <span class="text-xl">←</span>
       <span class="font-medium text-sm">Înapoi la lista de filme</span>
@@ -62,7 +62,7 @@ async function handleToggleFavorite(): Promise<void> {
     <ErrorPanel v-else-if="error || !movie" message="Eroare la încărcarea detaliilor filmului." @retry="refresh()" />
 
     <div v-else class="bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden shadow-2xl">
-      <div v-if="movie.backdropImage" class="relative h-64 md:h-80 w-full overflow-hidden bg-gray-950">
+      <div v-if="movie.backdropImage" class="relative h-52 sm:h-64 md:h-80 w-full overflow-hidden bg-gray-950">
         <NuxtImg
           :src="movie.backdropImage"
           :alt="movie.title"
@@ -75,22 +75,22 @@ async function handleToggleFavorite(): Promise<void> {
         <div class="absolute inset-0 bg-linear-to-t from-gray-900 via-gray-900/40 to-transparent" />
       </div>
 
-      <div class="p-6 md:p-8 flex flex-col md:flex-row gap-8 relative -mt-16 md:-mt-24">
-        <div class="w-48 md:w-56 shrink-0 mx-auto md:mx-0">
+      <div class="p-4 sm:p-6 md:p-8 flex flex-col md:flex-row gap-6 md:gap-8 relative -mt-14 sm:-mt-16 md:-mt-24">
+        <div class="w-40 sm:w-48 md:w-56 shrink-0 mx-auto md:mx-0">
           <NuxtImg
             :src="movie.image || '/poster-placeholder.svg'"
             :alt="movie.title"
             width="500"
             height="750"
-            sizes="192px md:224px"
+            sizes="160px sm:192px md:224px"
             class="w-full rounded-xl shadow-2xl border-2 border-gray-800 object-cover aspect-2/3"
           />
         </div>
 
-        <div class="grow flex flex-col justify-between pt-4 md:pt-16">
-          <div>
+        <div class="grow min-w-0 flex flex-col justify-between pt-2 sm:pt-4 md:pt-16">
+          <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-3 mb-2">
-              <h1 class="text-3xl font-bold text-white">{{ movie.title }}</h1>
+              <h1 class="text-2xl sm:text-3xl font-bold text-white break-words">{{ movie.title }}</h1>
               <span class="text-gray-400 text-lg">({{ movie.year ?? '—' }})</span>
             </div>
 
@@ -106,13 +106,13 @@ async function handleToggleFavorite(): Promise<void> {
               </span>
             </div>
 
-            <p v-if="movie.overview" class="text-gray-300 leading-relaxed text-sm md:text-base mt-4">
+            <p v-if="movie.overview" class="text-gray-300 leading-relaxed text-sm md:text-base mt-4 break-words">
               {{ movie.overview }}
             </p>
           </div>
 
           <div class="mt-8 pt-6 border-t border-gray-800 flex flex-col gap-3">
-            <p v-if="favoriteActionError" class="text-xs text-red-400 font-medium">
+            <p v-if="favoriteActionError" class="text-xs text-red-400 font-medium break-words">
               {{ favoriteActionError }}
             </p>
 

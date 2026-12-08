@@ -36,7 +36,7 @@ async function handleToggleFavorite(movie: Movie): Promise<void> {
 
 <template>
   <div>
-    <div class="mb-8">
+    <div class="mb-6 sm:mb-8">
       <SearchBar v-model="searchQuery" placeholder="Filtrează filme după titlu..." />
     </div>
 
@@ -48,7 +48,7 @@ async function handleToggleFavorite(movie: Movie): Promise<void> {
       Niciun film nu corespunde căutării.
     </p>
 
-    <div v-else class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-5 md:gap-6">
+    <div v-else class="grid grid-cols-1 min-[375px]:grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-5 md:gap-6">
       <MovieCard
         v-for="movie in filteredMovies"
         :key="movie.id"

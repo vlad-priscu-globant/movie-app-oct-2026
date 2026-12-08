@@ -9,7 +9,7 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <div class="bg-red-950/50 border border-red-800 p-6 rounded-xl text-center text-red-400" role="alert">
+  <div class="bg-red-950/50 border border-red-800 p-4 sm:p-6 rounded-xl text-center text-red-400 break-words" role="alert">
     <p class="text-lg font-semibold mb-2">Eroare</p>
     <p>{{ message }}</p>
     <button
