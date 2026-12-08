@@ -45,9 +45,21 @@ export async function useFavoritesRepository(event: H3Event): Promise<FavoritesR
         }),
       )
 
-      return settled
+      const movies = settled
         .filter((result): result is PromiseFulfilledResult<Movie> => result.status === 'fulfilled')
         .map((result) => result.value)
+
+      const failedCount = settled.length - movies.length
+      if (failedCount > 0) {
+        console.error(`[favorites] Failed to load details for ${failedCount} of ${settled.length} favorites`)
+      }
+
+      // Every lookup failed: report an error instead of pretending the list is empty.
+      if (settled.length > 0 && movies.length === 0) {
+        throw createError({ statusCode: 502, statusMessage: 'Failed to load favorite movie details' })
+      }
+
+      return movies
     },
 
     async has(userId, movieId) {
