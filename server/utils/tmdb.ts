@@ -27,6 +27,9 @@ const tmdbMoviePageSchema = z.object({
 
 type TmdbQuery = Record<string, string | number>
 
+/** Upper bound for a single TMDB call, so a slow upstream fails fast instead of hanging the page. */
+const TMDB_TIMEOUT_MS = 8000
+
 /** v4 "Read Access Tokens" are JWTs. Anything else is treated as a v3 api_key. */
 function isBearerToken(token: string): boolean {
   return token.startsWith('eyJ')
@@ -54,6 +57,7 @@ async function tmdbGet<T>(event: H3Event, path: string, schema: z.ZodType<T>, qu
   try {
     response = await fetch(url, {
       headers: useBearer ? { Authorization: `Bearer ${tmdb.apiToken}` } : {},
+      signal: AbortSignal.timeout(TMDB_TIMEOUT_MS),
     })
   } catch (error) {
     console.error(`[tmdb] network error on ${path}:`, error)

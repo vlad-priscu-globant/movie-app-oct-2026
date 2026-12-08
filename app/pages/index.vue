@@ -15,6 +15,7 @@ const { data: movies, status, error, refresh } = await useFetch<Movie[]>('/api/m
 })
 
 const searchQuery = ref('')
+const favoriteActionError = ref('')
 
 const filteredMovies = computed(() => {
   const query = searchQuery.value.trim().toLowerCase()
@@ -30,7 +31,13 @@ async function handleToggleFavorite(movie: Movie): Promise<void> {
     await navigateTo({ path: '/login', query: { redirect: '/' } })
     return
   }
-  await toggleFavorite(movie)
+
+  favoriteActionError.value = ''
+  try {
+    await toggleFavorite(movie)
+  } catch {
+    favoriteActionError.value = 'Nu am putut actualiza lista de favorite. Încearcă din nou.'
+  }
 }
 </script>
 
@@ -39,6 +46,10 @@ async function handleToggleFavorite(movie: Movie): Promise<void> {
     <div class="mb-8">
       <SearchBar v-model="searchQuery" placeholder="Filtrează filme după titlu..." />
     </div>
+
+    <p v-if="favoriteActionError" class="mb-4 text-sm text-red-400 font-medium" role="alert">
+      {{ favoriteActionError }}
+    </p>
 
     <LoadingSpinner v-if="status === 'pending'" message="Se încarcă filmele..." />
 

@@ -33,6 +33,8 @@ mockNuxtImport('useAuth', () => {
   return () => ({
     isAuthenticated: computed(() => false),
     username: computed(() => null),
+    email: computed(() => null),
+    avatarUrl: computed(() => null),
     login: vi.fn(),
     register: vi.fn(),
     logout: mockLogout,
