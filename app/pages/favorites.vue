@@ -7,8 +7,19 @@ useSeoMeta({ title: 'Favorite | MovieApp' })
 const { favorites, status, errorMessage, refresh, whenReady, toggleFavorite } = useFavorites()
 await whenReady()
 
+const favoriteActionError = ref('')
+
 async function handleSelectMovie(movie: Movie): Promise<void> {
   await navigateTo(`/movie/${movie.id}`)
+}
+
+async function handleToggleFavorite(movie: Movie): Promise<void> {
+  favoriteActionError.value = ''
+  try {
+    await toggleFavorite(movie)
+  } catch {
+    favoriteActionError.value = 'Nu am putut actualiza lista de favorite. Încearcă din nou.'
+  }
 }
 </script>
 
@@ -18,6 +29,10 @@ async function handleSelectMovie(movie: Movie): Promise<void> {
       <span class="text-red-600">★</span>
       <span>Filmele Mele Favorite</span>
     </h1>
+
+    <p v-if="favoriteActionError" class="mb-4 text-sm text-red-400 font-medium" role="alert">
+      {{ favoriteActionError }}
+    </p>
 
     <LoadingSpinner v-if="status === 'pending'" message="Se încarcă filmele favorite..." />
 
@@ -39,7 +54,7 @@ async function handleSelectMovie(movie: Movie): Promise<void> {
         :movie="movie"
         is-favorite
         @select-movie="handleSelectMovie"
-        @toggle-favorite="toggleFavorite(movie)"
+        @toggle-favorite="handleToggleFavorite(movie)"
       />
     </div>
   </div>
