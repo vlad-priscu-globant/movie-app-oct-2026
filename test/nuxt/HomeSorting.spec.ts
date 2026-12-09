@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach, vi } from 'vitest'
 import { mountSuspended, mockNuxtImport, registerEndpoint } from '@nuxt/test-utils/runtime'
 import { getQuery } from 'h3'
 import HomePage from '~/pages/index.vue'
-import type { Movie } from '#shared/types/movie'
+import type { Movie, PaginatedMovies } from '#shared/types/movie'
 
 mockNuxtImport('useSupabaseUser', () => () => ref(null))
 mockNuxtImport('useSupabaseClient', () => () => ({ auth: {} }))
@@ -22,10 +22,17 @@ describe('Home Page Sorting Integration (index.vue)', () => {
   it('fetches sorted movies from /api/movies and updates the displayed list on selection change', async () => {
     const requestedSorts: string[] = []
 
-    const unregister = registerEndpoint('/api/movies', (event) => {
-      const sort = String(getQuery(event).sort ?? 'popular')
+    const unregister = registerEndpoint('/api/movies', (event): PaginatedMovies => {
+      const query = getQuery(event)
+      const sort = String(query.sort ?? 'popular')
+      const page = Number(query.page ?? 1)
       requestedSorts.push(sort)
-      return MOVIES_BY_SORT[sort] ?? []
+      return {
+        results: MOVIES_BY_SORT[sort] ?? [],
+        page,
+        totalPages: 10,
+        totalResults: 200,
+      }
     })
 
     try {
