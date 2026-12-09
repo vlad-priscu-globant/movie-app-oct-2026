@@ -1,14 +1,14 @@
 import { z } from 'zod'
-import { movieSortSchema } from '#shared/types/movie'
-import type { Movie } from '#shared/types/movie'
+import { MAX_MOVIE_PAGE, movieSortSchema } from '#shared/types/movie'
+import type { PaginatedMovies } from '#shared/types/movie'
 
 export const moviesQuerySchema = z.object({
   sort: movieSortSchema.default('popular'),
-  page: z.coerce.number().int().min(1).max(500).default(1),
+  page: z.coerce.number().int().min(1).max(MAX_MOVIE_PAGE).default(1),
 })
 
 export default defineCachedEventHandler(
-  async (event): Promise<Movie[]> => {
+  async (event): Promise<PaginatedMovies> => {
     const { sort, page } = await getValidatedQuery(event, (query) => moviesQuerySchema.parse(query))
     return getMovies(event, { sort, page })
   },
