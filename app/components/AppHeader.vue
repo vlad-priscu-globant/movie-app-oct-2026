@@ -3,9 +3,11 @@ withDefaults(defineProps<{
   username: string | null
   email?: string | null
   avatarUrl?: string | null
+  favoritesCount?: number | null
 }>(), {
   email: null,
   avatarUrl: null,
+  favoritesCount: null,
 })
 
 const emit = defineEmits<{
@@ -31,9 +33,14 @@ function handleProfileLogout(): void {
         <NuxtLink
           to="/favorites"
           class="flex items-center gap-1 text-xs sm:text-sm font-semibold text-gray-300 hover:text-red-500 transition-colors px-2 py-1"
+          data-testid="favorites-link"
         >
           <span class="text-red-500">★</span>
           <span class="hidden sm:inline">Favorite</span>
+          <span v-if="favoritesCount !== null" data-testid="favorites-count">
+            <span class="hidden sm:inline">({{ favoritesCount }})</span>
+            <span class="sm:hidden">{{ favoritesCount }}</span>
+          </span>
         </NuxtLink>
 
         <button
