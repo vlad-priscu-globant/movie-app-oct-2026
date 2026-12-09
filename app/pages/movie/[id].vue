@@ -9,7 +9,7 @@ const route = useRoute('movie-id')
 const movieId = computed(() => Number(route.params.id))
 
 const { isAuthenticated } = useAuth()
-const { isFavorite, toggleFavorite } = useFavorites()
+const { isFavorite, isPending: isFavoritePending, toggleFavorite } = useFavorites()
 
 const { data: movie, status, error, refresh } = await useFetch<MovieDetail>(() => `/api/movies/${movieId.value}`, {
   key: `movie:${movieId.value}`,
@@ -27,25 +27,22 @@ useSeoMeta({
   ogImage: () => movie.value?.image || undefined,
 })
 
-const isTogglingFavorite = ref(false)
 const favoriteActionError = ref('')
 const isCurrentFavorite = computed(() => isFavorite(movieId.value))
+const isPending = computed(() => isFavoritePending(movieId.value))
 
 async function handleToggleFavorite(): Promise<void> {
-  if (!movie.value) return
+  if (!movie.value || isPending.value) return
   if (!isAuthenticated.value) {
     await navigateTo({ path: '/login', query: { redirect: route.fullPath } })
     return
   }
 
-  isTogglingFavorite.value = true
   favoriteActionError.value = ''
   try {
     await toggleFavorite(movie.value)
   } catch {
     favoriteActionError.value = 'Nu am putut actualiza lista de favorite. Încearcă din nou.'
-  } finally {
-    isTogglingFavorite.value = false
   }
 }
 </script>
@@ -118,13 +115,20 @@ async function handleToggleFavorite(): Promise<void> {
 
             <button
               type="button"
-              :disabled="isTogglingFavorite"
-              class="w-full sm:w-auto px-6 py-3 rounded-xl font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg active:scale-95 disabled:opacity-50"
+              :disabled="isPending"
+              :aria-busy="isPending"
+              :aria-pressed="isCurrentFavorite"
+              class="w-full sm:w-auto px-6 py-3 rounded-xl font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg active:scale-95 disabled:opacity-50 disabled:pointer-events-none disabled:cursor-not-allowed"
               :class="isCurrentFavorite ? 'bg-zinc-800 hover:bg-zinc-700 text-red-400 border border-red-500/30' : 'bg-red-600 hover:bg-red-700 text-white'"
               @click="handleToggleFavorite"
             >
-              <span class="text-lg">{{ isCurrentFavorite ? '★' : '☆' }}</span>
-              <span>{{ isCurrentFavorite ? 'Șterge din Favorite' : 'Adaugă la Favorite' }}</span>
+              <span
+                v-if="isPending"
+                aria-hidden="true"
+                class="inline-block w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"
+              />
+              <span v-else class="text-lg">{{ isCurrentFavorite ? '★' : '☆' }}</span>
+              <span>{{ isPending ? 'Se actualizează...' : (isCurrentFavorite ? 'Șterge din Favorite' : 'Adaugă la Favorite') }}</span>
             </button>
           </div>
         </div>
