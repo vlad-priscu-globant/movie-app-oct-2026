@@ -18,6 +18,7 @@ interface UseFavorites {
   refresh: () => Promise<void>
   whenReady: () => Promise<void>
   isFavorite: (movieId: number) => boolean
+  isPending: (movieId: number) => boolean
   toggleFavorite: (movie: Movie) => Promise<void>
 }
 
@@ -59,6 +60,7 @@ export function useFavorites(): UseFavorites {
 
   // Movie ids with a request in flight, so repeated clicks don't send duplicate requests.
   const pendingIds = useState<number[]>(FAVORITES_PENDING_KEY, () => [])
+  const isPending = (movieId: number): boolean => pendingIds.value.includes(movieId)
 
   async function toggleFavorite(movie: Movie): Promise<void> {
     if (pendingIds.value.includes(movie.id)) return
@@ -89,7 +91,7 @@ export function useFavorites(): UseFavorites {
     }
   }
 
-  return { favorites: data, status, errorMessage, refresh, whenReady, isFavorite, toggleFavorite }
+  return { favorites: data, status, errorMessage, refresh, whenReady, isFavorite, isPending, toggleFavorite }
 }
 
 function movieSummary(id: number, title: string, year: number | null, image: string): Movie {

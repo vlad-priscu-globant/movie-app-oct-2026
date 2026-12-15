@@ -93,10 +93,14 @@ describe('useFavorites', () => {
   })
 
   it('ignores repeated clicks while a request for the same movie is running', async () => {
-    const { isFavorite, toggleFavorite } = await setup([])
+    const { isFavorite, isPending, toggleFavorite } = await setup([])
 
-    await Promise.all([toggleFavorite(inception), toggleFavorite(inception)])
+    const firstRequest = toggleFavorite(inception)
+    expect(isPending(inception.id)).toBe(true)
 
+    await Promise.all([firstRequest, toggleFavorite(inception)])
+
+    expect(isPending(inception.id)).toBe(false)
     expect(addHandler).toHaveBeenCalledTimes(1)
     expect(isFavorite(inception.id)).toBe(true)
   })
