@@ -46,3 +46,19 @@ export interface SortOption {
   value: MovieSort
   label: string
 }
+
+/** TMDB caps paginated list/search endpoints at 500 pages. */
+export const MAX_MOVIE_PAGE = 500
+
+export const pageQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).max(MAX_MOVIE_PAGE).default(1),
+})
+
+export const paginatedMoviesSchema = z.object({
+  results: z.array(movieSchema),
+  page: z.number().int().min(1),
+  totalPages: z.number().int().min(0).max(MAX_MOVIE_PAGE),
+  totalResults: z.number().int().min(0),
+})
+
+export type PaginatedMovies = z.infer<typeof paginatedMoviesSchema>

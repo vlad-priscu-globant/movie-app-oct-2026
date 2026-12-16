@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import type { H3Event } from 'h3'
-import type { Movie, MovieDetail, MovieSort } from '#shared/types/movie'
+import { MAX_MOVIE_PAGE } from '#shared/types/movie'
+import type { Movie, MovieDetail, MovieSort, PaginatedMovies } from '#shared/types/movie'
 
 /**
  * TMDB integration boundary. This is the only module that knows TMDB's URLs,
@@ -22,7 +23,10 @@ const tmdbMovieSchema = z.object({
 export type TmdbMovie = z.infer<typeof tmdbMovieSchema>
 
 const tmdbMoviePageSchema = z.object({
+  page: z.number().int().min(1).default(1),
   results: z.array(tmdbMovieSchema),
+  total_pages: z.number().int().min(0).default(1),
+  total_results: z.number().int().min(0).default(0),
 })
 
 type TmdbQuery = Record<string, string | number>
@@ -89,6 +93,19 @@ async function tmdbGet<T>(event: H3Event, path: string, schema: z.ZodType<T>, qu
   return parsed.data
 }
 
+export function clampTotalPages(totalPages: number): number {
+  return Math.max(0, Math.min(totalPages, MAX_MOVIE_PAGE))
+}
+
+function toPaginatedMovies(data: z.infer<typeof tmdbMoviePageSchema>): PaginatedMovies {
+  return {
+    results: data.results.map(toMovie),
+    page: data.page,
+    totalPages: clampTotalPages(data.total_pages),
+    totalResults: data.total_results,
+  }
+}
+
 export async function getPopularMovies(event: H3Event, page: number): Promise<Movie[]> {
   const data = await tmdbGet(event, '/movie/popular', tmdbMoviePageSchema, { page })
   return data.results.map(toMovie)
@@ -126,14 +143,15 @@ export function buildDiscoverQuery(sort: Exclude<MovieSort, 'popular'>, page: nu
   }
 }
 
-export async function getMovies(event: H3Event, options: { sort: MovieSort, page: number }): Promise<Movie[]> {
+export async function getMovies(event: H3Event, options: { sort: MovieSort, page: number }): Promise<PaginatedMovies> {
   if (options.sort === 'popular') {
-    return getPopularMovies(event, options.page)
+    const data = await tmdbGet(event, '/movie/popular', tmdbMoviePageSchema, { page: options.page })
+    return toPaginatedMovies(data)
   }
 
   const query = buildDiscoverQuery(options.sort, options.page)
   const data = await tmdbGet(event, '/discover/movie', tmdbMoviePageSchema, query)
-  return data.results.map(toMovie)
+  return toPaginatedMovies(data)
 }
 
 export async function getMovieDetail(event: H3Event, id: number): Promise<MovieDetail> {
