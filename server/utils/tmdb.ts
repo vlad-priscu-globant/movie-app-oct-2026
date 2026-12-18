@@ -94,6 +94,15 @@ export async function getPopularMovies(event: H3Event, page: number): Promise<Mo
   return data.results.map(toMovie)
 }
 
+export async function getSearchMovies(event: H3Event, query: string, page: number): Promise<Movie[]> {
+  const data = await tmdbGet(event, '/search/movie', tmdbMoviePageSchema, {
+    query,
+    page,
+    include_adult: 'false',
+  })
+  return data.results.map(toMovie)
+}
+
 const EARLIEST_CINEMA_DATE = '1874-01-01'
 const TOP_RATED_MIN_VOTES = 200
 

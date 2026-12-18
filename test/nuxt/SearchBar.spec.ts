@@ -14,6 +14,8 @@ describe('SearchBar.vue', () => {
       const input = wrapper.find<HTMLInputElement>('input')
       expect(input.exists()).toBe(true)
       expect(input.element.value).toBe('Interstellar')
+      expect(input.attributes('type')).toBe('search')
+      expect(input.attributes('aria-label')).toBe('Caută filme după titlu')
     })
 
     it('renders custom placeholder when provided', () => {
@@ -97,6 +99,18 @@ describe('SearchBar.vue', () => {
       // Verifies clear event was emitted
       expect(wrapper.emitted('clear')).toBeTruthy()
     })
+  })
+
+  it('emits submit when the search form is submitted', async () => {
+    const wrapper = mount(SearchBar, {
+      props: {
+        modelValue: 'Dune',
+      },
+    })
+
+    await wrapper.find('form').trigger('submit')
+
+    expect(wrapper.emitted('submit')).toHaveLength(1)
   })
 })
 

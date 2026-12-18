@@ -8,22 +8,25 @@ useSeoMeta({
 
 const { isAuthenticated } = useAuth()
 const { isFavorite, toggleFavorite } = useFavorites()
+const { committedSearchQuery } = useMovieSearch()
 
 const selectedSort = ref<MovieSort>('popular')
+const normalizedSearchQuery = computed(() => committedSearchQuery.value.trim())
+const isSearching = computed(() => normalizedSearchQuery.value.length >= 3)
+const moviesEndpoint = computed(() => isSearching.value ? '/api/movies/search' : '/api/movies')
+const moviesQuery = computed(() => isSearching.value
+  ? { q: normalizedSearchQuery.value }
+  : { sort: selectedSort.value })
 
-const { data: movies, status, error, refresh } = await useFetch<Movie[]>('/api/movies', {
+const { data: movies, status, error, refresh } = await useFetch<Movie[]>(moviesEndpoint, {
   key: 'movies:list',
-  query: { sort: selectedSort },
+  query: moviesQuery,
   default: () => [],
+  dedupe: 'cancel',
+  watch: [moviesEndpoint, moviesQuery],
 })
 
-const searchQuery = ref('')
 const favoriteActionError = ref('')
-
-const filteredMovies = computed(() => {
-  const query = searchQuery.value.trim().toLowerCase()
-  return query ? movies.value.filter((movie) => movie.title.toLowerCase().includes(query)) : movies.value
-})
 
 async function handleSelectMovie(movie: Movie): Promise<void> {
   await navigateTo(`/movie/${movie.id}`)
@@ -47,25 +50,31 @@ async function handleToggleFavorite(movie: Movie): Promise<void> {
 <template>
   <div>
     <div class="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-      <SearchBar v-model="searchQuery" placeholder="Filtrează filme după titlu..." />
-      <SortDropdown v-model="selectedSort" :disabled="status === 'pending'" />
+      <SortDropdown v-model="selectedSort" :disabled="status === 'pending' || isSearching" />
     </div>
 
     <p v-if="favoriteActionError" class="mb-4 text-sm text-red-400 font-medium" role="alert">
       {{ favoriteActionError }}
     </p>
 
-    <LoadingSpinner v-if="status === 'pending'" message="Se încarcă filmele..." />
+    <LoadingSpinner
+      v-if="status === 'pending'"
+      :message="isSearching ? 'Se caută filmele...' : 'Se încarcă filmele...'"
+    />
 
-    <ErrorPanel v-else-if="error" message="Nu s-au putut încărca filmele." @retry="refresh()" />
+    <ErrorPanel
+      v-else-if="error"
+      :message="isSearching ? 'Nu s-au putut căuta filmele.' : 'Nu s-au putut încărca filmele.'"
+      @retry="refresh()"
+    />
 
-    <p v-else-if="filteredMovies.length === 0" class="text-center text-gray-400 py-20">
-      Niciun film nu corespunde căutării.
+    <p v-else-if="movies.length === 0" class="text-center text-gray-400 py-20">
+      {{ isSearching ? `Nu am găsit filme pentru „${normalizedSearchQuery}”.` : 'Nu au fost găsite filme.' }}
     </p>
 
     <div v-else class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-5 md:gap-6">
       <MovieCard
-        v-for="movie in filteredMovies"
+        v-for="movie in movies"
         :key="movie.id"
         :movie="movie"
         :is-favorite="isFavorite(movie.id)"
